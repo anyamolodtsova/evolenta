@@ -1,0 +1,21 @@
+/* Делаем инпуты внутри таблиц незаметными, пока на них не кликнули */
+table .form-control {
+    border: 1px solid transparent;
+    background-color: transparent;
+    padding: 0.25rem 0.5rem;
+}
+
+table .form-control:focus {
+    border-color: #86b7fe;
+    background-color: #fff;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+/* Красивый цвет для бренда Эволенты */
+.text-success {
+    color: #28a745 !important;
+}
+.btn-success {
+    background-color: #28a745;
+    border-color: #28a745;
+}

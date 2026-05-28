@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="h2 fw-bold text-secondary">Панель мониторинга</h1>
+        <p class="text-muted">Управление прогрессом обучения и сертификацией студентов ЭвоАкадемии.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title fw-bold mb-3 text-success"><i class="bi bi-plus-circle-fill me-2"></i>Отметить прогресс</h5>
+                <form action="{{ url_for('add_progress') }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Студент</label>
+                        <select class="form-select" name="student_id" required>
+                            <option value="">-- Выберите --</option>
+                            {% for s in students %} <option value="{{ s.id }}">{{ s.name }}</option> {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Курс</label>
+                        <select class="form-select" name="course_id" required>
+                            <option value="">-- Выберите --</option>
+                            {% for c in courses %} <option value="{{ c.id }}">{{ c.title }}</option> {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col mb-3">
+                            <label class="form-label">Статус</label>
+                            <select class="form-select" name="status">
+                               <option value="В процессе">В процессе</option>
+                               <option value="Завершен">Завершен</option>
+                            </select>
+                        </div>
+                        <div class="col mb-3">
+                            <label class="form-label">Прогресс (%)</label>
+                            <input type="number" class="form-control" name="percentage" min="0" max="100" placeholder="75" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Добавить запись</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title fw-bold mb-3 text-primary"><i class="bi bi-award-fill me-2"></i>Выдать сертификат</h5>
+                <form action="{{ url_for('add_certificate') }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Студент</label>
+                        <select class="form-select" name="student_id" required>
+                            <option value="">-- Выберите --</option>
+                            {% for s in students %} <option value="{{ s.id }}">{{ s.name }}</option> {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Курс</label>
+                        <select class="form-select" name="course_id" required>
+                            <option value="">-- Выберите --</option>
+                            {% for c in courses %} <option value="{{ c.id }}">{{ c.title }}</option> {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col mb-3">
+                            <label class="form-label">Дата выдачи</label>
+                            <input type="date" class="form-control" name="issue_date" required>
+                        </div>
+                        <div class="col mb-3">
+                            <label class="form-label">Код</label>
+                            <input type="text" class="form-control" name="cert_code" placeholder="EVO-2026-01" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Выдать сертификат</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12 mb-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h4 class="fw-bold mb-3 text-secondary">Текущий прогресс студентов</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Студент</th>
+                                <th>Курс</th>
+                                <th>Статус</th>
+                                <th>Процент</th>
+                                <th class="text-end">Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in progress %}
+                            <tr>
+                                <td class="fw-semibold">{{ row.student_name }}</td>
+                                <td>{{ row.course_title }}</td>
+                                <td>
+                                    <span class="badge {% if row.status == 'Завершен' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                        {{ row.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <span class="me-2">{{ row.percentage }}%</span>
+                                        <div class="progress w-100" style="height: 6px;">
+                                            <div class="progress-bar bg-success" style="width: {{ row.percentage }}%"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('delete_progress', id=row.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Удалить?')">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-center text-muted py-4">Данных о прогрессе пока нет. Добавьте первую запись выше!</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h4 class="fw-bold mb-3 text-secondary">Реестр выданных сертификатов</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Студент</th>
+                                <th>Курс</th>
+                                <th>Дата выдачи</th>
+                                <th>Код сертификата</th>
+                                <th class="text-end">Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cert in certificates %}
+                            <tr>
+                                <td class="fw-semibold">{{ cert.student_name }}</td>
+                                <td>{{ cert.course_title }}</td>
+                                <td>{{ cert.issue_date }}</td>
+                                <td><code class="text-primary fw-bold">{{ cert.cert_code }}</code></td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('delete_certificate', id=cert.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Аннулировать?')">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-center text-muted py-4">Сертификаты ещё не выдавались.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
